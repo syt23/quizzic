@@ -1,98 +1,80 @@
-import FreeTextQuestion from "../components/FreeTextQuestion";
+import AddToList from "../components/AddToList";
 import Dashboard from "../components/Dashboard";
-import { speak } from "../progress";
+import FreeTextQuestion from "../components/FreeTextQuestion";
 import Loading from "../components/Loading";
-import Modal from "../components/Modal";
-import MultipleChoiceQuestion from "../components/MultipleChoiceQuestion";
 import QuizForm from "../components/QuizForm";
+import { playWord } from "../audio";
 import { useGlobalContext } from "../context";
-import styles from "./QuizPage.module.css";
-
-const capitalise = (string) => {
-  return string.charAt(0).toUpperCase() + string.slice(1);
-};
 
 function QuizPage() {
-  const {
-    status,
-    isLoading,
-    questions,
-    quiz,
-    index,
-    numCorrectAnswers,
-    nextQuestion,
-    checkAnswer,
-    answered,
-    handleExit,
-  } = useGlobalContext();
+  const { status, isLoading, questions, quiz, index, picks, error,
+    answer, nextQuestion, prevQuestion, replay, exit } = useGlobalContext();
 
-  if (isLoading) {
-    return <Loading />;
-  }
+  if (isLoading) return <Loading />;
+  if (status === "start")
+    return <div className="home"><Dashboard /><QuizForm /></div>;
 
-  if (status === "start") {
+  const score = picks.filter((p) => p?.correct).length;
+  if (status === "end")
     return (
-      <div className="home">
-        <Dashboard />
-        <QuizForm />
-      </div>
+      <main className="g-card play">
+        <h1>{score === questions.length ? "완벽해요! 太棒了!" : "Quiz finished"}</h1>
+        <p className="score">{score} / {questions.length}</p>
+        {error && <p className="error">{error}</p>}
+        <ul className="results">
+          {questions.map((q, i) => (
+            <li key={i} className={picks[i]?.correct ? "ok" : "miss"}>
+              <span>{picks[i]?.correct ? "✓" : "✗"} {q.word.term}: {q.word.english}</span>
+              <AddToList word={{ ...q.word, lang: q.lang }} />
+            </li>
+          ))}
+        </ul>
+        <button className="btn btn-primary start-btn w-100" onClick={replay}>Replay with same settings</button>
+        <button className="btn btn-outline-secondary exit-btn w-100" onClick={exit}>Back to home</button>
+      </main>
     );
-  }
 
-  const { question, answerOptions, correctAnswer, word, lang, toEnglish } = questions[index];
-  const canSpeak = /[\u3400-\u9fff\uac00-\ud7a3]/.test(word.term) && (toEnglish || answered);
-
-  const renderQuestionBlock = () => {
-    switch (quiz.format) {
-      case "mcq":
-        return (
-          <MultipleChoiceQuestion
-            key={index}
-            answered={answered}
-            correctAnswer={correctAnswer}
-            answerOptions={answerOptions}
-            checkAnswer={checkAnswer}
-          />
-        );
-      case "tx":
-        return (
-          <FreeTextQuestion
-            key={index}
-            answered={answered}
-            correctAnswer={correctAnswer}
-            checkAnswer={checkAnswer}
-          />
-        );
-      default:
-        return null;
-    }
+  const q = questions[index];
+  const pick = picks[index];
+  const state = (o) =>
+    !pick ? "" : o.text === q.correctAnswer ? "right" : o.text === pick.value ? "wrong" : "faded";
+  const onKey = (e) => {
+    const o = q.answerOptions[Number(e.key) - 1];
+    if (o && quiz.format === "mcq") answer(o.text, o.text === q.correctAnswer);
   };
 
   return (
-    <>
-      <Modal />
-      <main className={styles["quiz-page-container"]}>
-        <section className="g-card play">
-          <div className="row-box">
-            <span>Question {index + 1} of {questions.length}</span>
-            <span>{numCorrectAnswers} correct</span>
-          </div>
-          <progress max={questions.length} value={index + (answered ? 1 : 0)} />
-          <h1 className="tile">{capitalise(question)}</h1>
-          {canSpeak && (
-            <button className="btn listen" onClick={() => speak(word.term, lang)}>🔊 Listen</button>
-          )}
-          {renderQuestionBlock()}
-          <div className="d-flex">
-            <button className="btn btn-outline-secondary exit-btn w-100" onClick={handleExit}>Exit</button>
-            <button className="btn btn-primary next-question-btn w-100" onClick={nextQuestion} disabled={!answered}>
-              {index + 1 === questions.length ? "See results" : "Next question"}
-            </button>
-          </div>
-        </section>
-      </main>
-    </>
+    <main className="g-card play" onKeyDown={onKey} tabIndex={-1} key={index}
+      ref={(el) => el && !el.contains(document.activeElement) && el.focus()}>
+      <div className="row-box">
+        <span>Question {index + 1} of {questions.length}</span>
+        <span>{score} correct</span>
+      </div>
+      <progress max={questions.length} value={picks.filter(Boolean).length} />
+      <h1 className="tile">{q.question}</h1>
+      {(q.toEnglish || pick) && (
+        <button className="btn listen" onClick={() => playWord(q.word.term, q.lang)}>🔊 Listen</button>
+      )}
+      {quiz.format === "tx" ? (
+        <FreeTextQuestion pick={pick} correctAnswer={q.correctAnswer} answer={answer} />
+      ) : (
+        q.answerOptions.map((o, i) => (
+          <button key={o.text} className={`answer ${state(o)}`}
+            onClick={() => answer(o.text, o.text === q.correctAnswer)}>
+            <kbd>{i + 1}</kbd> {o.text}
+            {pick && <small>{o.other}</small>}
+          </button>
+        ))
+      )}
+      {pick && <AddToList word={{ ...q.word, lang: q.lang }} />}
+      <div className="d-flex">
+        <button className="btn btn-outline-secondary exit-btn w-100" onClick={exit}>Exit</button>
+        <button className="btn btn-outline-secondary exit-btn w-100" onClick={prevQuestion} disabled={!index}>Back</button>
+        <button className="btn btn-primary next-question-btn w-100" onClick={nextQuestion} disabled={!pick}>
+          {index + 1 === questions.length ? "See results" : "Next"}
+        </button>
+      </div>
+    </main>
   );
 }
-
 export default QuizPage;

@@ -14,7 +14,36 @@ export const load = () => {
     return empty;
   }
 };
+let fileOk = false; // only write once the file has been read successfully
+const writeFile = (p) =>
+  fetch("/api/progress", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(p),
+  }).catch((e) => console.warn("Could not write progress.json", e));
+
+// run once at startup: merge progress.json with what this browser has
+export const syncProgress = async () => {
+  try {
+    const res = await fetch("/api/progress", { headers: { Accept: "application/json" } });
+    if (!res.ok) throw new Error(await res.text());
+    const file = await res.json();
+    const local = load();
+    const newer = (file.updated || 0) >= (local.updated || 0) ? { ...local, ...file } : local;
+    const days = { ...local.days };
+    Object.entries(file.days || {}).forEach(([d, n]) => (days[d] = Math.max(n, days[d] || 0)));
+    const merged = { ...newer, days, met: { ...local.met, ...file.met } };
+    localStorage.setItem(KEY, JSON.stringify(merged));
+    fileOk = true;
+    await writeFile(merged);
+  } catch (e) {
+    console.warn("progress.json unavailable, using browser storage only", e);
+  }
+};
+
 export const save = (p) => {
+  p.updated = Date.now();
+  if (fileOk) writeFile(p);
   try {
     localStorage.setItem(KEY, JSON.stringify(p));
   } catch (e) {

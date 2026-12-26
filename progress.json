@@ -1,0 +1,158 @@
+{
+  "goal": 10,
+  "days": {
+    "2026-12-25": 10,
+    "2026-12-26": 18
+  },
+  "met": {
+    "2026-12-25": true,
+    "2026-12-26": true
+  },
+  "review": {
+    "kr|false|비수기|off season/low season": {
+      "correctAnswer": "비수기",
+      "answerOptions": [
+        "한지",
+        "중고",
+        "물질",
+        "비수기"
+      ],
+      "question": "off season/low season",
+      "word": {
+        "term": "비수기",
+        "english": "off season/low season"
+      },
+      "lang": "kr",
+      "toEnglish": false,
+      "box": 0,
+      "due": "2026-12-25"
+    },
+    "kr|false|중고|second hand, used article": {
+      "correctAnswer": "중고",
+      "answerOptions": [
+        "고도",
+        "비수기",
+        "중고",
+        "고비"
+      ],
+      "question": "second hand, used article",
+      "word": {
+        "term": "중고",
+        "english": "second hand, used article"
+      },
+      "lang": "kr",
+      "toEnglish": false,
+      "box": 0,
+      "due": "2026-12-25"
+    },
+    "kr|false|고도|altitude": {
+      "correctAnswer": "고도",
+      "answerOptions": [
+        "우승하다",
+        "양손잡이",
+        "담백하다",
+        "고도"
+      ],
+      "question": "altitude",
+      "word": {
+        "term": "고도",
+        "english": "altitude"
+      },
+      "lang": "kr",
+      "toEnglish": false,
+      "box": 1,
+      "due": "2026-12-26"
+    },
+    "kr|false|고수|cilantro": {
+      "word": {
+        "term": "고수",
+        "english": "cilantro"
+      },
+      "lang": "kr",
+      "toEnglish": false,
+      "question": "cilantro",
+      "correctAnswer": "고수",
+      "answerOptions": [
+        {
+          "text": "촛불",
+          "other": "the light of a candle"
+        },
+        {
+          "text": "고수",
+          "other": "cilantro"
+        },
+        {
+          "text": "경주",
+          "other": "running race"
+        },
+        {
+          "text": "바닷물",
+          "other": "sea water"
+        }
+      ],
+      "box": 0,
+      "due": "2026-12-26"
+    },
+    "kr|false|따뜻하다|to be warm": {
+      "word": {
+        "term": "따뜻하다",
+        "english": "to be warm"
+      },
+      "lang": "kr",
+      "toEnglish": false,
+      "question": "to be warm",
+      "correctAnswer": "따뜻하다",
+      "answerOptions": [
+        {
+          "text": "딱딱하다",
+          "other": "to be hard"
+        },
+        {
+          "text": "돌아오다",
+          "other": "to come back"
+        },
+        {
+          "text": "따뜻하다",
+          "other": "to be warm"
+        },
+        {
+          "text": "소식",
+          "other": "news (not 뉴스)"
+        }
+      ],
+      "box": 0,
+      "due": "2026-12-26"
+    },
+    "kr|false|설명하다|to explain": {
+      "word": {
+        "term": "설명하다",
+        "english": "to explain"
+      },
+      "lang": "kr",
+      "toEnglish": false,
+      "question": "to explain",
+      "correctAnswer": "설명하다",
+      "answerOptions": [
+        {
+          "text": "어때",
+          "other": "how was"
+        },
+        {
+          "text": "슬프다",
+          "other": "to be sad"
+        },
+        {
+          "text": "설명하다",
+          "other": "to explain"
+        },
+        {
+          "text": "팔다",
+          "other": "to sell"
+        }
+      ],
+      "box": 0,
+      "due": "2026-12-26"
+    }
+  },
+  "updated": 1798252729413
+}

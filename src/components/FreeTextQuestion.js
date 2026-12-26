@@ -2,30 +2,25 @@ import { useState } from "react";
 
 const clean = (s) => s.normalize("NFC").trim().toLowerCase().replace(/[.!?。]+$/, "");
 
-const FreeTextQuestion = ({ answered, correctAnswer, checkAnswer }) => {
-  const [answer, setAnswer] = useState("");
-  // "big; large" or "big / large" accepts either one
-  const correct = [correctAnswer, ...correctAnswer.split(/[;/]/)]
-    .map(clean)
-    .includes(clean(answer));
-
-  const handleSubmit = (e) => {
+const FreeTextQuestion = ({ pick, correctAnswer, answer }) => {
+  const [text, setText] = useState(pick?.value ?? "");
+  const submit = (e) => {
     e.preventDefault();
-    if (!answered && answer.trim()) checkAnswer(correct);
+    if (pick || !text.trim()) return;
+    const ok = [correctAnswer, ...correctAnswer.split(/[;/]/)].map(clean).includes(clean(text));
+    answer(text, ok);
   };
-
   return (
-    <form onSubmit={handleSubmit}>
-      <input className="form-control" aria-label="Your answer" autoFocus
-        value={answer} readOnly={answered} onChange={(e) => setAnswer(e.target.value)} />
-      {!answered && <button className="btn btn-primary start-btn w-100">Check answer</button>}
-      {answered && (
-        <p className={`answer ${correct ? "right" : "wrong"}`}>
-          {correct ? "Correct: " : "The answer is "}{correctAnswer}
+    <form onSubmit={submit}>
+      <input className="form-control" aria-label="Your answer" autoFocus value={text}
+        readOnly={!!pick} onChange={(e) => setText(e.target.value)} />
+      {!pick && <button className="btn btn-primary start-btn w-100">Check answer</button>}
+      {pick && (
+        <p className={`answer ${pick.correct ? "right" : "wrong"}`}>
+          {pick.correct ? "Correct: " : "The answer is "}{correctAnswer}
         </p>
       )}
     </form>
   );
 };
-
 export default FreeTextQuestion;
