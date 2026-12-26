@@ -21,7 +21,7 @@ function App() {
     <>
       {/* Navigation Bar */}
       <nav className="navbar navbar-expand navbar-dark bg-dark px-4 sticky-top">
-        <span className="navbar-brand mb-0 h1">Quizzic Admin</span>
+        <span className="navbar-brand mb-0 h1">Quizzic</span>
         <div className="navbar-nav ms-auto">
           <button
             className={`nav-link btn btn-link ${currentPage === "quiz" ? "active fw-bold" : ""}`}

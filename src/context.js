@@ -10,6 +10,7 @@ import {
   LEVEL_OPTIONS,
   START_STATUS,
 } from "./constants";
+import { dueWords, load, record } from "./progress";
 
 const AppContext = React.createContext(null);
 
@@ -59,9 +60,12 @@ const AppProvider = ({ children }) => {
 
   const fetchSubLevelOptions = async (language, level) => {
     try {
-      const response = await axios.get(`/data/${language}/level${level}`, {
-        responseType: "text",
-      });
+      const response = await axios.get(
+        `${process.env.PUBLIC_URL}/data/${language}/level${level}`,
+        {
+          responseType: "text",
+        },
+      );
 
       let subLevels = [];
       let res = JSON.parse(response.data);
@@ -117,32 +121,12 @@ const AppProvider = ({ children }) => {
     }
   };
 
-  const getAnswerOptions = (answers, correctAnswer, numOptions) => {
-    const finalAnswers = [];
-    if (answers.length === 0) {
-      throw new Error("Answer bank is empty");
-    }
-    for (let i = 0; i < numOptions; i++) {
-      let answer = "";
-      while (
-        answer === "" ||
-        answer === correctAnswer ||
-        finalAnswers.includes(answer)
-      ) {
-        const answerIndex = Math.floor(Math.random() * answers.length);
-        answer = answers[answerIndex];
-      }
-      finalAnswers.push(answer);
-    }
-    // Slot in correct answer randomly
-    const tempIndex = Math.floor(Math.random() * (finalAnswers.length + 1));
-    if (tempIndex === finalAnswers.length) {
-      finalAnswers.push(correctAnswer);
-    } else {
-      finalAnswers.push(finalAnswers[tempIndex]);
-      finalAnswers[tempIndex] = correctAnswer;
-    }
-    return finalAnswers;
+  const getAnswerOptions = (answers, correctAnswer) => {
+    const others = [...new Set(answers)].filter((a) => a !== correctAnswer);
+    shuffleArray(others);
+    const options = [correctAnswer, ...others.slice(0, NUM_OPTIONS - 1)];
+    shuffleArray(options);
+    return options;
   };
 
   const shuffleArray = (array) => {
@@ -152,41 +136,58 @@ const AppProvider = ({ children }) => {
     }
   };
 
+  // CSV columns: target language first, English second
   const getQuestionsFromCsvArray = (csvArray) => {
-    const { numQuestions, direction } = quiz;
-    const answers = csvArray.map((word) =>
-      direction === "e2k" ? word.korean : word.english,
-    );
-    let questions = [];
-    if (csvArray.length > 0) {
-      csvArray.forEach((item) => {
-        questions.push({
-          correctAnswer: direction === "e2k" ? item.korean : item.english,
-          answerOptions: getAnswerOptions(
-            answers,
-            direction === "e2k" ? item.korean : item.english,
-            NUM_OPTIONS,
-          ),
-          question: direction === "e2k" ? item.english : item.korean,
-        });
-      });
-      shuffleArray(questions);
-      questions = questions.slice(0, numQuestions);
-      console.debug("shuffled", questions);
-      return questions;
-    } else {
-      throw Error("No questions to parse");
-    }
+    const toEnglish = !quiz.direction.startsWith("e2");
+    const side = toEnglish ? "english" : "korean";
+    const answers = csvArray.map((w) => w[side]);
+    if (!csvArray.length) throw Error("No questions to parse");
+    const questions = csvArray.map((w) => ({
+      correctAnswer: w[side],
+      answerOptions: getAnswerOptions(answers, w[side]),
+      question: toEnglish ? w.korean : w.english,
+      word: { term: w.korean, english: w.english },
+      lang: quiz.language,
+      toEnglish,
+    }));
+    shuffleArray(questions);
+    return questions.slice(0, quiz.numQuestions);
+  };
+
+  const startReview = () => {
+    const due = dueWords(load());
+    const all = Object.values(load().review);
+    shuffleArray(due);
+    const list = due.slice(0, 20).map((q) => {
+      // distractors come from other missed words of the same kind
+      const pool = all
+        .filter((r) => r.lang === q.lang && r.toEnglish === q.toEnglish)
+        .map((r) => r.correctAnswer);
+      return {
+        ...q,
+        answerOptions: getAnswerOptions(
+          [...pool, ...q.answerOptions],
+          q.correctAnswer,
+        ),
+      };
+    });
+    if (!list.length) return;
+    setQuestions(list);
+    setIndex(0);
+    setCorrent(0);
+    setAnswered(false);
+    setQuiz({ ...quiz, description: "review" });
+    setStatus("progress");
   };
 
   const getQuestionsFromCsv = async (language, level, subLevel) => {
     let totalReponse = "";
     for (let i = 0; i < subLevel.length; i++) {
-      let url = `/data/${language}/level${level}/${subLevel[i]}.csv`;
+      let url = `${process.env.PUBLIC_URL}/data/${language}/level${level}/${subLevel[i]}.csv`;
       if (language === KR_LANGUAGE) {
-        url = `/data/${language}/level${level}/${level}-${subLevel[i]}.csv`;
+        url = `${process.env.PUBLIC_URL}/data/${language}/level${level}/${level}-${subLevel[i]}.csv`;
       } else if (language === CN_LANGUAGE) {
-        url = `/data/${language}/level${level}/${subLevel[i]}.csv`;
+        url = `${process.env.PUBLIC_URL}/data/${language}/level${level}/${subLevel[i]}.csv`;
       } else {
         console.error("No such language: " + language);
       }
@@ -238,18 +239,13 @@ const AppProvider = ({ children }) => {
   };
 
   const nextQuestion = () => {
-    if (answered) {
+    if (!answered) return;
+    if (index >= questions.length - 1) {
+      setStatus(END_STATUS);
+      openModal();
+    } else {
       setAnswered(false);
-      setIndex((oldIndex) => {
-        const index = oldIndex + 1;
-        if (index > questions.length - 1) {
-          setStatus(END_STATUS);
-          openModal();
-          return oldIndex;
-        } else {
-          return index;
-        }
-      });
+      setIndex(index + 1);
     }
   };
 
@@ -258,11 +254,12 @@ const AppProvider = ({ children }) => {
   };
 
   const checkAnswer = (value) => {
+    if (answered) return;
     if (value) {
-      setCorrent((oldState) => oldState + 1);
+      setCorrent((n) => n + 1);
     }
+    record(questions[index], value);
     setAnswered(true);
-    // nextQuestion();
   };
 
   const closeModal = () => {
@@ -272,36 +269,18 @@ const AppProvider = ({ children }) => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    let newQuiz = quiz;
-    newQuiz[name] = value;
+    const next = { ...quiz, [name]: value };
     if (name === "language") {
-      newQuiz = setLevel(newQuiz, value);
-      setQuiz({
-        ...quiz,
-        level: 1,
-        subLevel: [1],
-      });
-      fetchAndSetSubLevelOptions(newQuiz.language, newQuiz.level);
-    } else if (name === "level") {
-      setQuiz({
-        ...quiz,
-        subLevel: [1],
-      });
-      fetchAndSetSubLevelOptions(newQuiz.language, newQuiz.level);
+      next.level = LEVEL_OPTIONS[value]?.[0].value ?? 1;
+      next.direction = DIRECTION_OPTIONS[value]?.[0].value ?? "e2k";
     }
-    setQuiz({
-      ...newQuiz,
-    });
-  };
-
-  const setLevel = (newQuiz, language) => {
-    if (language in LEVEL_OPTIONS) {
-      newQuiz.level = LEVEL_OPTIONS[language][0].value;
-    } else {
-      console.warn("No such language: " + language + ", set to default (cn)");
-      newQuiz.level = LEVEL_OPTIONS[CN_LANGUAGE][0].value;
+    if (name === "language" || name === "level") {
+      next.subLevel = [];
+      setSubLevelOptions([]);
+      if (next.language in LEVEL_OPTIONS)
+        fetchAndSetSubLevelOptions(next.language, next.level);
     }
-    return newQuiz;
+    setQuiz(next);
   };
 
   const fetchAndSetSubLevelOptions = async (language, level) => {
@@ -353,6 +332,7 @@ const AppProvider = ({ children }) => {
         handleMultiSelectChange,
         handleSubmit,
         handleExit,
+        startReview,
         fetchSubLevelOptions,
         getQuestionsFromCsv,
         LEVEL_OPTIONS,

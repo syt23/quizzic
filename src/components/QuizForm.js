@@ -20,7 +20,7 @@ const QuizForm = () => {
   return (
     <section className={styles["quiz-container"]}>
       <form className={styles["g-card"]}>
-        <h2 className="mb-3 text-center">Let's Start Quiz</h2>
+        <h2 className="mb-3 text-center">New quiz</h2>
         <div className="mb-3">
           <label className="form-label fw-bold" htmlFor="numQuestions">
             Number of Questions
@@ -135,19 +135,6 @@ const QuizForm = () => {
                 </option>
               ))}
           </select>
-        </div>
-        <div className="mb-3">
-          <label className="form-label fw-bold" htmlFor="description">
-            Description
-          </label>
-          <input
-            type="text"
-            disabled
-            name="description"
-            className="form-control"
-            id="description"
-            value={quiz.description}
-          />
         </div>
         {error && <p className="error">Error: {error}</p>}
         <button

@@ -64,8 +64,8 @@ export const FORMAT_OPTIONS = [
 ];
 export const COLUMN_OPTIONS = {
   cn: [
+    { title: "Chinese", key: "korean" },
     { title: "English", key: "english" },
-    { title: "Pinyin", key: "pinyin" },
   ],
 
   kr: [

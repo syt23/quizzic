@@ -1,4 +1,6 @@
 import FreeTextQuestion from "../components/FreeTextQuestion";
+import Dashboard from "../components/Dashboard";
+import { speak } from "../progress";
 import Loading from "../components/Loading";
 import Modal from "../components/Modal";
 import MultipleChoiceQuestion from "../components/MultipleChoiceQuestion";
@@ -29,16 +31,23 @@ function QuizPage() {
   }
 
   if (status === "start") {
-    return <QuizForm />;
+    return (
+      <div className="home">
+        <Dashboard />
+        <QuizForm />
+      </div>
+    );
   }
 
-  const { question, answerOptions, correctAnswer } = questions[index];
+  const { question, answerOptions, correctAnswer, word, lang, toEnglish } = questions[index];
+  const canSpeak = /[\u3400-\u9fff\uac00-\ud7a3]/.test(word.term) && (toEnglish || answered);
 
   const renderQuestionBlock = () => {
     switch (quiz.format) {
       case "mcq":
         return (
           <MultipleChoiceQuestion
+            key={index}
             answered={answered}
             correctAnswer={correctAnswer}
             answerOptions={answerOptions}
@@ -48,6 +57,7 @@ function QuizPage() {
       case "tx":
         return (
           <FreeTextQuestion
+            key={index}
             answered={answered}
             correctAnswer={correctAnswer}
             checkAnswer={checkAnswer}
@@ -62,38 +72,23 @@ function QuizPage() {
     <>
       <Modal />
       <main className={styles["quiz-page-container"]}>
-        <h2 className={styles["app-title"]}>Quizzic</h2>
-        <p className={styles["app-subtitle"]}>Quiz {quiz.description}</p>
-        <section className="g-card">
-          <div className="container">
-            <div className="row-box">
-              <p>Correct Answers: {numCorrectAnswers}</p>
-              <p>Questions: {questions.length}</p>
-            </div>
+        <section className="g-card play">
+          <div className="row-box">
+            <span>Question {index + 1} of {questions.length}</span>
+            <span>{numCorrectAnswers} correct</span>
           </div>
-          <article className="container">
-            <h2>
-              {index + 1}. {capitalise(question)}
-            </h2>
-            {/* Call the helper function directly */}
-            <div>{renderQuestionBlock()}</div>
-            <div className="d-flex">
-              <button
-                className="btn btn-danger w-100 exit-btn"
-                type="submit"
-                onClick={handleExit}
-              >
-                Exit
-              </button>
-              <button
-                className="btn btn-warning w-100 next-question-btn"
-                onClick={nextQuestion}
-                disabled={!answered}
-              >
-                Next Question
-              </button>
-            </div>
-          </article>
+          <progress max={questions.length} value={index + (answered ? 1 : 0)} />
+          <h1 className="tile">{capitalise(question)}</h1>
+          {canSpeak && (
+            <button className="btn listen" onClick={() => speak(word.term, lang)}>🔊 Listen</button>
+          )}
+          {renderQuestionBlock()}
+          <div className="d-flex">
+            <button className="btn btn-outline-secondary exit-btn w-100" onClick={handleExit}>Exit</button>
+            <button className="btn btn-primary next-question-btn w-100" onClick={nextQuestion} disabled={!answered}>
+              {index + 1 === questions.length ? "See results" : "Next question"}
+            </button>
+          </div>
         </section>
       </main>
     </>

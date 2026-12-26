@@ -1,48 +1,30 @@
-import React, { useEffect, useState } from "react";
+import { useState } from "react";
+
+const clean = (s) => s.normalize("NFC").trim().toLowerCase().replace(/[.!?。]+$/, "");
 
 const FreeTextQuestion = ({ answered, correctAnswer, checkAnswer }) => {
   const [answer, setAnswer] = useState("");
+  // "big; large" or "big / large" accepts either one
+  const correct = [correctAnswer, ...correctAnswer.split(/[;/]/)]
+    .map(clean)
+    .includes(clean(answer));
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    console.log("answered", answered);
-    checkAnswer(correctAnswer === answer);
+    if (!answered && answer.trim()) checkAnswer(correct);
   };
-  const handleChange = (e) => {
-    const value = e.target.value;
-    console.log(value);
-    setAnswer(value);
-  };
-
-  useEffect(() => {
-    setAnswer("");
-  }, [correctAnswer]);
 
   return (
-    <div className="">
-      <form className="d-flex align-items-center" onSubmit={handleSubmit}>
-        <div className="w-100 mr-2">
-          <input
-            value={answer}
-            className={`form-control ${
-              answered
-                ? correctAnswer === answer
-                  ? "text-success"
-                  : "text-danger"
-                : "text-info"
-            }`}
-            type="text"
-            onChange={(e) => handleChange(e)}
-          />
-        </div>
-
-        <div className="">
-          <button type="submit" className="btn btn-primary">
-            Submit
-          </button>
-        </div>
-      </form>
-      <p>{answered && <div>{correctAnswer}</div>}</p>
-    </div>
+    <form onSubmit={handleSubmit}>
+      <input className="form-control" aria-label="Your answer" autoFocus
+        value={answer} readOnly={answered} onChange={(e) => setAnswer(e.target.value)} />
+      {!answered && <button className="btn btn-primary start-btn w-100">Check answer</button>}
+      {answered && (
+        <p className={`answer ${correct ? "right" : "wrong"}`}>
+          {correct ? "Correct: " : "The answer is "}{correctAnswer}
+        </p>
+      )}
+    </form>
   );
 };
 

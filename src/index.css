@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Serif+KR:wght@700&family=Noto+Serif+SC:wght@700&display=swap");
 body {
   margin: 0;
   font-family:
@@ -79,3 +80,30 @@ code {
     font-size: 1.3rem;
   }
 }
+
+:root { --paper:#eef3ef; --ink:#17233b; --seal:#c93428; --jade:#1d7456; --gold:#f0b429; }
+body { background:var(--paper); color:var(--ink); font-family:"Gowun Dodum",sans-serif; }
+nav.navbar { background:var(--ink)!important; }
+.g-card, [class*="g-card"] { background:#fff; border:1px solid #cdd9d1; border-radius:18px; box-shadow:0 6px 0 #d5e0d8; }
+.btn { border-radius:10px; padding:.6rem 1rem; }
+.btn-primary { background:var(--ink); border-color:var(--ink); }
+.btn-warning { background:var(--gold); border-color:var(--gold); }
+.home { max-width:560px; margin:1.5rem auto; padding:0 1rem; display:grid; gap:1.5rem; }
+.home section { width:100%; margin:0; padding:0; min-height:0; }
+.home .dash, .home form { padding:1.5rem; max-width:none; width:100%; }
+.stamps { display:flex; justify-content:space-between; list-style:none; padding:0; }
+.stamp { width:2.7rem; height:2.7rem; display:grid; place-items:center; border:2px dashed #b9c8be; border-radius:50%; font-size:.8rem; }
+.stamp.met { background:var(--seal); border:3px double #fff; outline:2px solid var(--seal); color:#fff; transform:rotate(-8deg); }
+progress { width:100%; height:.7rem; accent-color:var(--jade); }
+.play { max-width:560px; margin:1.5rem auto; padding:1.5rem; }
+/* practice-grid square, like a Korean or Chinese writing notebook */
+.tile { display:grid; place-items:center; min-height:13rem; margin:1rem 0; padding:1rem; text-align:center; overflow-wrap:anywhere;
+  font:700 clamp(1.8rem,8vw,3.5rem) "Noto Serif KR","Noto Serif SC",serif; border:3px solid var(--seal);
+  background:linear-gradient(90deg,transparent calc(50% - 1px),#f2c4bf 50%,transparent calc(50% + 1px)),
+    linear-gradient(transparent calc(50% - 1px),#f2c4bf 50%,transparent calc(50% + 1px)); }
+.listen { margin:0 auto 1rem; }
+.answer { display:block; width:100%; margin-top:.7rem; padding:.8rem 1rem; text-align:left; background:#fff; color:var(--ink); border:2px solid #cdd9d1; border-radius:12px; font-size:1.15rem; }
+button.answer:hover { border-color:var(--ink); }
+.answer.right { background:var(--jade); border-color:var(--jade); color:#fff; }
+.answer.wrong { background:var(--seal); border-color:var(--seal); color:#fff; }
+.answer.faded { opacity:.45; }
