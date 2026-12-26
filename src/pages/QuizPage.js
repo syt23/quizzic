@@ -9,7 +9,7 @@ import { playWord } from "../audio";
 import { useGlobalContext } from "../context";
 
 function QuizPage() {
-  const { status, isLoading, questions, quiz, index, picks, error,
+  const { status, isLoading, questions, quiz, index, picks, error, canReplay,
     answer, nextQuestion, prevQuestion, replay, exit } = useGlobalContext();
 
   if (isLoading) return <Loading />;
@@ -31,7 +31,9 @@ function QuizPage() {
             </li>
           ))}
         </ul>
-        <button className="btn btn-primary start-btn w-100" onClick={replay}><FontAwesomeIcon icon={faRotateRight} /> Replay with same settings</button>
+        {canReplay && (
+          <button className="btn btn-primary start-btn w-100" onClick={replay}><FontAwesomeIcon icon={faRotateRight} /> Replay with same settings</button>
+        )}
         <button className="btn btn-outline-secondary exit-btn w-100" onClick={exit}><FontAwesomeIcon icon={faHouse} /> Back to home</button>
       </main>
     );

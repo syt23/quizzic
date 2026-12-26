@@ -1,5 +1,9 @@
-import { faSquareCheck } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faSquare,
+  faSquareCheck,
+  faSquareMinus,
+} from "@fortawesome/free-solid-svg-icons";
 import { useState } from "react";
 
 // groups: [{ title?, options: [{ value, label }] }]
@@ -30,6 +34,27 @@ const MultiSelect = ({
         onClick={() => set([o.value], !on)}
       >
         {o.label}
+      </button>
+    );
+  };
+
+  const groupToggle = (g) => {
+    const values = g.options.map((o) => o.value);
+    const count = values.filter((v) => selected.includes(v)).length;
+    const full = count > 0 && count === values.length;
+    return (
+      <button
+        type="button"
+        role="checkbox"
+        className={`group ${count ? "on" : ""}`}
+        aria-checked={full ? true : count ? "mixed" : false}
+        title={`Select all of ${g.title}`}
+        onClick={() => set(values, !full)}
+      >
+        <FontAwesomeIcon
+          icon={full ? faSquareCheck : count ? faSquareMinus : faSquare}
+        />{" "}
+        {g.title}
       </button>
     );
   };
@@ -83,31 +108,10 @@ const MultiSelect = ({
           )}
           {groups.map((g, i) => (
             <div key={g.title || i}>
-              {g.title && (
-                <button
-                  type="button"
-                  className="btn btn-link group"
-                  onClick={() =>
-                    set(
-                      g.options.map((o) => o.value),
-                      !g.options.every((o) => selected.includes(o.value)),
-                    )
-                  }
-                >
-                  <span>{g.title}</span> &nbsp;
-                  <FontAwesomeIcon icon={faSquareCheck} />
-                </button>
-              )}
+              {g.title && groupToggle(g)}
               <div className="chips">{g.options.map(chip)}</div>
             </div>
           ))}
-          <button
-            type="button"
-            className="btn btn-primary w-100"
-            onClick={() => setOpen(false)}
-          >
-            Done
-          </button>
         </div>
       )}
     </div>

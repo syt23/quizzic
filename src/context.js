@@ -1,4 +1,4 @@
-import React, { useContext, useRef, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import { DIRECTION_OPTIONS } from "./constants";
 import { loadWords } from "./data";
 import { sfx } from "./audio";
@@ -31,10 +31,22 @@ const build = (word, pool, toEnglish) => {
   };
 };
 
+const CONFIG = "quizzic.config";
+const loadConfig = () => {
+  const defaults = { numQuestions: 10, language: "", direction: "", subLevel: [], format: "mcq" };
+  try {
+    return { ...defaults, ...JSON.parse(localStorage.getItem(CONFIG)) };
+  } catch {
+    return defaults;
+  }
+};
+
 export const AppProvider = ({ children }) => {
-  const [quiz, setQuiz] = useState({
-    numQuestions: 10, language: "", direction: "", subLevel: [], format: "mcq",
-  });
+  const [quiz, setQuiz] = useState(loadConfig);
+  useEffect(() => {
+    localStorage.setItem(CONFIG, JSON.stringify(quiz));
+  }, [quiz]);
+  const [canReplay, setCanReplay] = useState(true);
   const [status, setStatus] = useState("start");
   const [questions, setQuestions] = useState([]);
   const [index, setIndex] = useState(0);
@@ -44,13 +56,14 @@ export const AppProvider = ({ children }) => {
   const replayRef = useRef(null);
 
   // make() returns questions; kept so that replay can draw a fresh set
-  const start = async (make) => {
+  const start = async (make, review = false) => {
     setLoading(true);
     setError("");
     try {
       const list = await make();
       if (!list.length) throw new Error("No words to quiz. Pick at least one sub level.");
       replayRef.current = make;
+      setCanReplay(!review);
       setQuestions(list);
       setPicks([]);
       setIndex(0);
@@ -82,7 +95,7 @@ export const AppProvider = ({ children }) => {
       return shuffle(dueWords(load())).slice(0, 20).map((r) =>
         build({ ...r.word, lang: r.lang }, pool.filter((w) => w.lang === r.lang), r.toEnglish)
       );
-    });
+    }, true);
 
   const answer = (value, correct) => {
     if (picks[index]) return;
@@ -113,7 +126,7 @@ export const AppProvider = ({ children }) => {
     <AppContext.Provider
       value={{
         quiz, setQuiz, handleChange, status, questions, index, picks, isLoading, error,
-        startQuiz, startList, startReview, answer, nextQuestion,
+        canReplay, startQuiz, startList, startReview, answer, nextQuestion,
         prevQuestion: () => setIndex(Math.max(0, index - 1)),
         replay: () => start(replayRef.current),
         exit: () => setStatus("start"),
