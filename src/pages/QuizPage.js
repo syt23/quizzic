@@ -1,3 +1,5 @@
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faArrowLeft, faArrowRight, faHouse, faRotateRight, faVolumeHigh, faXmark } from "@fortawesome/free-solid-svg-icons";
 import AddToList from "../components/AddToList";
 import Dashboard from "../components/Dashboard";
 import FreeTextQuestion from "../components/FreeTextQuestion";
@@ -29,8 +31,8 @@ function QuizPage() {
             </li>
           ))}
         </ul>
-        <button className="btn btn-primary start-btn w-100" onClick={replay}>Replay with same settings</button>
-        <button className="btn btn-outline-secondary exit-btn w-100" onClick={exit}>Back to home</button>
+        <button className="btn btn-primary start-btn w-100" onClick={replay}><FontAwesomeIcon icon={faRotateRight} /> Replay with same settings</button>
+        <button className="btn btn-outline-secondary exit-btn w-100" onClick={exit}><FontAwesomeIcon icon={faHouse} /> Back to home</button>
       </main>
     );
 
@@ -53,7 +55,7 @@ function QuizPage() {
       <progress max={questions.length} value={picks.filter(Boolean).length} />
       <h1 className="tile">{q.question}</h1>
       {(q.toEnglish || pick) && (
-        <button className="btn listen" onClick={() => playWord(q.word.term, q.lang)}>🔊 Listen</button>
+        <button className="btn listen" onClick={() => playWord(q.word.term, q.lang)}><FontAwesomeIcon icon={faVolumeHigh} /> Listen</button>
       )}
       {quiz.format === "tx" ? (
         <FreeTextQuestion pick={pick} correctAnswer={q.correctAnswer} answer={answer} />
@@ -67,11 +69,11 @@ function QuizPage() {
         ))
       )}
       {pick && <AddToList word={{ ...q.word, lang: q.lang }} />}
-      <div className="d-flex">
-        <button className="btn btn-outline-secondary exit-btn w-100" onClick={exit}>Exit</button>
-        <button className="btn btn-outline-secondary exit-btn w-100" onClick={prevQuestion} disabled={!index}>Back</button>
-        <button className="btn btn-primary next-question-btn w-100" onClick={nextQuestion} disabled={!pick}>
-          {index + 1 === questions.length ? "See results" : "Next"}
+      <div className="actions">
+        <button className="btn btn-outline-secondary" onClick={exit}><FontAwesomeIcon icon={faXmark} /> Exit</button>
+        <button className="btn btn-outline-secondary" onClick={prevQuestion} disabled={!index}><FontAwesomeIcon icon={faArrowLeft} /> Back</button>
+        <button className="btn btn-primary" onClick={nextQuestion} disabled={!pick}>
+          {index + 1 === questions.length ? "See results" : "Next"} <FontAwesomeIcon icon={faArrowRight} />
         </button>
       </div>
     </main>

@@ -1,3 +1,5 @@
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faPen, faTrash } from "@fortawesome/free-solid-svg-icons";
 import { useEffect, useState } from "react";
 import AddToList from "../components/AddToList";
 import LevelPicker from "../components/LevelPicker";
@@ -5,6 +7,7 @@ import ScrollToTop from "../components/ScrollToTop";
 import { LANGUAGE_OPTIONS } from "../constants";
 import { loadWords } from "../data";
 import { forgetFolder, writeRow } from "../folder";
+import { ConfirmModal } from "../components/Modal";
 
 // saving a CSV makes the dev server reload the page, so remember the view
 const saved = () => JSON.parse(sessionStorage.getItem("data") || "{}");
@@ -16,6 +19,7 @@ function DataPage() {
   const [editing, setEditing] = useState(null);
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
+  const [doomed, setDoomed] = useState(null);
 
   const show = async () => {
     setError("");
@@ -34,7 +38,6 @@ function DataPage() {
   }, []);
 
   const change = async (row, next) => {
-    if (!next && !window.confirm(`Delete "${row.term}" from ${row.file}?`)) return;
     try {
       await writeRow(row, next);
       setRows((all) =>
@@ -94,8 +97,8 @@ function DataPage() {
                     <td>{r.english}</td>
                     <td>
                       <AddToList word={r} />
-                      <button className="btn" onClick={() => setEditing({ row: r, term: r.term, english: r.english })}>Edit</button>
-                      <button className="btn" onClick={() => change(r, null)}>Delete</button>
+                      <button className="icon-btn" title="Edit" aria-label="Edit" onClick={() => setEditing({ row: r, term: r.term, english: r.english })}><FontAwesomeIcon icon={faPen} /></button>
+                      <button className="icon-btn" title="Delete" aria-label="Delete" onClick={() => setDoomed(r)}><FontAwesomeIcon icon={faTrash} /></button>
                     </td>
                   </tr>
                 )
@@ -103,6 +106,10 @@ function DataPage() {
             </tbody>
           </table>
         </section>
+      )}
+      {doomed && (
+        <ConfirmModal title="Delete word?" message={`“${doomed.term}” will be removed from ${doomed.file}.`}
+          action="Delete" onConfirm={() => change(doomed, null)} onClose={() => setDoomed(null)} />
       )}
       <ScrollToTop />
     </main>

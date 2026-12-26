@@ -1,3 +1,5 @@
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faFire } from "@fortawesome/free-solid-svg-icons";
 import { useState } from "react";
 import { useGlobalContext } from "../context";
 import { day, dueWords, load, save, streak } from "../progress";
@@ -18,7 +20,7 @@ const Dashboard = () => {
 
   return (
     <section className="g-card dash">
-      <h2>{n ? `${n}-day streak` : "Start your streak today"}</h2>
+      <h2><FontAwesomeIcon icon={faFire} className="flame" /> {n ? `${n}-day streak` : "Start your streak today"}</h2>
       <ol className="stamps">
         {[-6, -5, -4, -3, -2, -1, 0].map((o) => (
           <li key={o} className={p.met[day(o)] ? "stamp met" : "stamp"}

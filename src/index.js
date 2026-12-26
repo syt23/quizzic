@@ -1,3 +1,4 @@
+import { syncLists } from "./lists";
 import { syncProgress } from "./progress";
 import React from "react";
 import ReactDOM from "react-dom/client";
@@ -7,7 +8,7 @@ import reportWebVitals from "./reportWebVitals";
 import { AppProvider } from "./context";
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
-syncProgress().finally(() => {
+Promise.all([syncProgress(), syncLists()]).finally(() => {
   root.render(
   <React.StrictMode>
     <AppProvider>

@@ -2,10 +2,9 @@
 const fs = require("fs");
 const path = require("path");
 
-const file = path.join(__dirname, "..", "progress.json");
-
-module.exports = (app) => {
-  app.use("/api/progress", (req, res) => {
+const serve = (app, name) => {
+  const file = path.join(__dirname, "..", `${name}.json`);
+  app.use(`/api/${name}`, (req, res) => {
     const fail = (e) => { res.statusCode = 500; res.end(String(e)); };
     if (req.method === "GET") {
       try {
@@ -33,3 +32,5 @@ module.exports = (app) => {
     });
   });
 };
+
+module.exports = (app) => ["progress", "lists"].forEach((name) => serve(app, name));
