@@ -1,0 +1,5 @@
+.list-card { padding:1rem 1.25rem; }
+.list-card details { flex:1; font-weight:600; }
+.list-card .results { display:none; margin-top:.5rem; }
+.list-card:has(details[open]) .results { display:block; }
+.tools { display:flex; gap:.25rem; }

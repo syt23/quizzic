@@ -1,0 +1,4 @@
+.icon-btn { width:2.4rem; height:2.4rem; flex:none; border:0; border-radius:8px; background:none; color:var(--muted); }
+.icon-btn:hover:enabled { background:#eef0f8; color:var(--brand); }
+.icon-btn:disabled { opacity:.35; }
+.icon-btn.done { color:var(--jade); }

@@ -1,0 +1,9 @@
+.tile { display:grid; place-items:center; min-height:12rem; margin:1rem 0; padding:1rem; text-align:center; overflow-wrap:anywhere;
+  font:700 clamp(1.8rem,8vw,3.2rem) "Noto Serif KR","Noto Serif SC",serif; border:2px solid var(--seal); border-radius:8px;
+  background:linear-gradient(90deg,transparent calc(50% - 1px),#f6d5d1 50%,transparent calc(50% + 1px)),
+    linear-gradient(transparent calc(50% - 1px),#f6d5d1 50%,transparent calc(50% + 1px)); }
+.listen { display:block; margin:0 auto .5rem; }
+button.answer:hover { border-color:var(--brand); }
+.answer kbd { margin-right:.6rem; background:#eef0f8; color:var(--muted); }
+.answer small { float:right; opacity:.85; }
+.answer.faded { opacity:.45; }

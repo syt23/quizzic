@@ -1,0 +1,4 @@
+.stamps { display:flex; justify-content:space-between; list-style:none; padding:0; }
+.stamp { width:2.6rem; height:2.6rem; display:grid; place-items:center; border:2px dashed #c3c8d6; border-radius:50%; font-size:.75rem; }
+.stamp.met { background:var(--seal); border:3px double #fff; outline:2px solid var(--seal); color:#fff; transform:rotate(-8deg); }
+.flame { color:#f08c00; }

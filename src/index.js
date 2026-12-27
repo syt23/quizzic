@@ -1,11 +1,11 @@
-import { syncLists } from "./lists";
-import { syncProgress } from "./progress";
+import "./styles/global.css";
+import { syncLists } from "./services/lists";
+import { syncProgress } from "./services/progress";
 import React from "react";
 import ReactDOM from "react-dom/client";
-import "./index.css";
 import App from "./App";
 import reportWebVitals from "./reportWebVitals";
-import { AppProvider } from "./context";
+import { AppProvider } from "./context/QuizContext";
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 Promise.all([syncProgress(), syncLists()]).finally(() => {
